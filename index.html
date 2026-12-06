@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>体感難易度表 投票集計</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--sub:#5d6678;--line:#d5dae3;--acc:#2f6fed;--ok:#e6f4ea;--warn:#fff4d6;--warnb:#e0b341;--in:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1d222b;--tx:#e8ebf2;--sub:#9aa3b5;--line:#343b49;--acc:#6b9bff;--ok:#1f3326;--warn:#3a3118;--warnb:#a98a2c;--in:#12151b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1d222b;--tx:#e8ebf2;--sub:#9aa3b5;--line:#343b49;--acc:#6b9bff;--ok:#1f3326;--warn:#3a3118;--warnb:#a98a2c;--in:#12151b;color-scheme:dark}
+html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:14px;color:var(--sub);margin:0 0 8px;font-weight:600}
+:root{--red:#d32f2f}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--red:#ff8a8a}}:root[data-theme="dark"]{--red:#ff8a8a}
+.vr{display:flex;gap:6px;margin-bottom:6px}.vr.r2{justify-content:flex-end}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.pill{position:relative}.pill input{position:absolute;opacity:0}.pill span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--in);cursor:pointer}.pill input:checked+span{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:700}.pill.red span{color:var(--red)}
+.rb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0}.rb button{padding:4px 8px;font-size:13px}.rb button:disabled{opacity:.4;cursor:default}
+.cell{display:flex;flex-direction:column;align-items:center;width:54px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:4px 2px;background:var(--in)}
+.cell b{font-variant-numeric:tabular-nums}
+input,select,button{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.cell input{width:100%;border:0;padding:4px 0;min-width:0;background:transparent;text-align:center}
+button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:grid;grid-template-columns:130px 1fr;border-bottom:1px solid var(--line);padding:8px 0;gap:8px}.row:last-child{border:0}
+.row span:first-child{color:var(--sub)}.big{font-size:22px;font-weight:700}
+.copy{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.copy output{flex:1;min-width:200px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--in);font-weight:600}
+.hold{background:var(--warn);border:1px solid var(--warnb)}.okc{background:var(--ok)}
+details summary{cursor:pointer;color:var(--sub)}table{width:100%;border-collapse:collapse;margin-top:8px}td{border-bottom:1px solid var(--line);padding:4px 6px}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--sub);font-size:13px}
+.spec h3{font-size:14px;margin:12px 0 4px}.spec p{margin:2px 0;font-size:13px}.spec td{text-align:left!important;font-size:12px}
+</style></head><body><main>
+<h1>体感難易度表 投票集計</h1>
+<div class="card"><h2>入力</h2>
+<p style="margin:0 0 4px">Level</p><div class="pills" id="lvs"></div>
+<div id="g"></div>
+<div class="rb"><span class="note">区分の範囲:</span><button type="button" id="b1">−側に追加</button><button type="button" id="b2">−側を削除</button><button type="button" id="b3">+側を削除</button><button type="button" id="b4">+側に追加</button></div>
+<p class="note" style="margin:8px 0 0">区分ごとの票数を入力してください(空欄は0票)。入力内容はこの端末の中だけで処理されます。</p></div>
+<div id="hold" class="card hold" hidden></div>
+<div id="res" class="card" hidden><h2>結果</h2>
+<div class="row"><span>反映区分</span><span class="big" id="rd"></span></div>
+<div class="row"><span>個人差備考</span><span id="rk"></span></div>
+<div class="row"><span>難易度備考</span><span id="rn"></span></div>
+<div class="copy" style="margin-top:10px"><output id="one"></output><button id="cp" type="button">コピー</button></div></div>
+<div id="det" class="card" hidden><details><summary>詳細出力</summary><table id="tb"></table></details></div>
+<div class="card spec"><details><summary>仕様</summary>
+<h3>反映区分</h3><p>有効票の上下10%ぶん(端数は按分)を除いたトリム平均を出し、整数部をk、小数部をfとする。f ≦ .35 ならk、f ≧ .65 ならk+1。間(.35超.65未満)は「k以下」と「k+1以上」の票を比べ、票差2以上なら多い方、票差1なら、①トリム平均と票数が同じ方向に傾いている(fが多い方向(.5より上/下)に寄っている)場合は多い方に決定する。①で決まらない場合(逆方向に傾いている、またはfがちょうど.5)は「拮抗」(保留推奨)とし、結果は②で決める。②は、トリム平均の小数部fを票の多い方向へ 0.10 寄せた値を 0.5 と比べる方法で、多い方がk+1以上なら(f ＋ 0.10)が 0.5 以上のときk+1、そうでなければk、多い方がk以下なら(f － 0.10)が 0.5 以下のときk、そうでなければk+1とする。票差0なら「拮抗」(保留推奨)とする。票差0のときの結果は、トリム平均の小数部fが 0.5 より大きければk+1、小さければkとする。fがちょうど 0.5 のときだけ例外として、全体平均が k+0.5 以上ならk+1、k+0.5 未満ならkとする(全体平均もちょうど k+0.5 ならk+1)。</p>
+<h3>保留推奨</h3><p>有効票数がLevelの最低票数に満たないとき「票数不足」、票差1で①で決まらないか、票差0のとき「拮抗」。結果は保留せずに決めた値を常に表示し、保留推奨は別欄に出す。最低票数: 9以下 3 / 9+ 4 / 10 5 / 10+ 6 / 11 7 / 11+以上 8。</p>
+<h3>個人差備考</h3><p>両端n票(n = ⌈(票数-4)÷30⌉。3〜4票は0)を除いた範囲が、決定区分の両隣(±1)を含むことが必須。範囲と不偏分散(全票)で、非常に大(範囲5以上かつ分散2.0以上)、大(4以上かつ1.5以上)、あり(低い側と高い側の票がどちらも決定区分の票より多い、または範囲3以上かつ分散1.0以上)。決定区分に75%以上の票が集中していれば1段階下げる。Lv10+以上は あり→なし、大→非常に大。</p>
+<h3>難易度備考</h3><p>難化の平均は、最難票と次点の差が3以上なら最難票を「次点+2」として扱う(票数は元のまま)。N=全有効票数、H=決定区分より高い区分への票数、L=低い区分への票数。A〜Eのいずれかを満たせば「人によっては難化」。易化は高低を入れ替えた対称(最易票は次点-2、HとLを入れ替え、平均は区分より低い側)。</p>
+<table><tr><td>基準</td><td>全体平均(区分との差)</td><td>①</td><td>②</td><td>③</td></tr>
+<tr><td>A</td><td>＞ +0.15</td><td>N ≦ 3H</td><td>1.7L ＜ H</td><td>3.3L ＜ N</td></tr>
+<tr><td>B</td><td>≧ +0.30</td><td>N ＜ 3.5H</td><td>1.3L ＜ H</td><td>3L ≦ N</td></tr>
+<tr><td>C</td><td>≧ +0.50</td><td>N ≦ 4.5H</td><td>L ＜ H</td><td>2.5L ≦ N</td></tr>
+<tr><td>D</td><td>＞ +0.70</td><td>N ≦ 6H</td><td>0.8L ＜ H</td><td>2L ＜ N</td></tr>
+<tr><td>E</td><td>≧ +1.00</td><td colspan="3">票数条件なし</td></tr></table>
+</details></div>
+</main>
+<script>
+"use strict";
+let CATS=[];const TH={"9以下":3,"9+":4,"10":5,"10+":6,"11":7,"11+以上":8},L10=new Set(["10+","11","11+以上"]);
+const sg=n=>n>0?"+"+n:String(n),cnt=(a,f)=>a.filter(f).length,sum=a=>a.reduce((x,y)=>x+y,0);
+function decide(xs,rt){const N=xs.length,W=8*N;let tot=0;
+ for(let i=0;i<N;i++){const lo=Math.min(10,Math.max(0,N-10*i)),hi=Math.min(10,Math.max(0,N-10*(N-1-i)));tot+=(10-lo-hi)*xs[i];}
+ const k=Math.floor(tot/W),rem=tot-k*W,le=cnt(xs,x=>x<=k),ge=N-le;let d=null,tie=false;
+ if(100*rem<=35*W)d=k;else if(100*rem>=65*W)d=k+1;
+ else{const diff=Math.abs(le-ge);
+  if(diff>=2)d=le>ge?k:k+1;
+  else if(diff===1){const up=ge>le;if(up?2*rem>W:2*rem<W)d=up?k+1:k;else{tie=true;d=up?(100*rem+10*W>=50*W?k+1:k):(100*rem-10*W<=50*W?k:k+1);}}
+  else{tie=true;d=2*rem>W?k+1:2*rem<W?k:(2*sum(xs)>=(2*k+1)*N?k+1:k);}}
+ return{d,tie,tm:tot/W,k,frac:rem/W,le,ge};}
+function kojin(xs,d,l10){const N=xs.length,cut=Math.floor((N+25)/30),lo=xs[cut],hi=xs[N-1-cut];let g=0,rng=hi-lo+1,num=0;
+ if(lo<=d-1&&hi>=d+1){const S=sum(xs),Q=sum(xs.map(x=>x*x));num=N*Q-S*S;const den=N>1?N*(N-1):1;
+  const L=cnt(xs,x=>x<d),V=cnt(xs,x=>x===d),H=cnt(xs,x=>x>d);
+  g=(rng>=5&&num>=2*den)?3:(rng>=4&&2*num>=3*den)?2:((L>V&&H>V)||(rng>=3&&num>=den))?1:0;}
+ if(cnt(xs,x=>x===d)*4>=3*N)g=Math.max(0,g-1);
+ if(l10)g=g===1?0:(g===2?3:g);return{g,cut,rng};}
+function routes(xs,d,side){const N=xs.length;let S=sum(xs),H,L,e;
+ if(side==="h"){H=cnt(xs,x=>x>d);L=cnt(xs,x=>x<d);if(N>=2&&xs[N-1]-xs[N-2]>=3)S-=xs[N-1]-xs[N-2]-2;e=S-d*N;}
+ else{L=cnt(xs,x=>x>d);H=cnt(xs,x=>x<d);if(N>=2&&xs[1]-xs[0]>=3)S+=xs[1]-xs[0]-2;e=-(S-d*N);}
+ const r=[];
+ if(100*e>15*N&&N<=3*H&&L*17<H*10&&L*33<N*10)r.push("A");
+ if(100*e>=30*N&&2*N<7*H&&L*13<H*10&&3*L<=N)r.push("B");
+ if(100*e>=50*N&&2*N<=9*H&&L<H&&5*L<=2*N)r.push("C");
+ if(100*e>70*N&&N<=6*H&&4*L<5*H&&2*L<N)r.push("D");
+ if(100*e>=100*N)r.push("E");return r;}
+const $=id=>document.getElementById(id),g=$("g");
+let LO=-4,HI=4,vals={};const LVS=["9以下","9+","10","10+","11","11+以上"];
+function build(){g.innerHTML="";CATS=[];for(let c=LO;c<=HI;c++)CATS.push(c);CATS.forEach(c=>{const d=document.createElement("label");d.className="cell";d.innerHTML=`<b>${sg(c)}</b><input type="number" inputmode="numeric" min="0" step="1" data-c="${c}" placeholder="0">`;if(vals[c])d.querySelector("input").value=vals[c];g.appendChild(d);});layout();$("b1").disabled=LO<=-5;$("b2").disabled=LO>=-1;$("b3").disabled=HI<=1;$("b4").disabled=HI>=6;}
+function layout(){const cs=[...g.querySelectorAll(".cell")];g.innerHTML="";const r1=document.createElement("div"),r2=document.createElement("div");r1.className="vr";r2.className="vr r2";g.append(r1,r2);cs.forEach(c=>r1.appendChild(c));const cap=Math.max(1,Math.floor(((g.clientWidth||320)+6)/60));cs.slice(cap).forEach(c=>r2.appendChild(c));r2.style.display=cs.length<=cap?"none":"flex";}
+function update(){const lv=getLv(),xs=[];
+ for(const c of CATS){const el=g.querySelector(`[data-c="${c}"]`);vals[c]=el.value;const v=Math.max(0,Math.floor(Number(el.value)||0));for(let i=0;i<v;i++)xs.push(c);}
+ try{localStorage.setItem("tn3",JSON.stringify({lv,LO,HI,vals}));}catch(e){}
+ const N=xs.length;["hold","res","det"].forEach(i=>$(i).hidden=true);if(N===0)return;
+ const R=decide(xs),d=R.d,thr=TH[lv],short=N<thr,tie=R.tie;
+ const kj=kojin(xs,d,L10.has(lv)),hr=routes(xs,d,"h"),er=routes(xs,d,"e"),h=hr.length>0,e=er.length>0;
+ const kl=["なし","個人差あり","個人差大","非常に個人差が大きい"][kj.g],dl=(h&&e)?"なし":h?"人によっては難化":e?"人によっては易化":"なし";
+ const notes=[kj.g?kl:"",(dl!=="なし")?dl:""].filter(Boolean);
+ $("rd").textContent=sg(d);$("rk").textContent=kl;$("rn").textContent=dl;
+ $("one").textContent=sg(d)+(notes.length?" ("+notes.join("、")+")":"");
+ const hd=$("hold");
+ if(short||tie){const why=short&&tie?"票数不足、拮抗":short?"票数不足":"拮抗";
+  hd.hidden=false;hd.className="card hold";
+  hd.innerHTML=`<h2>保留推奨(${why})</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促して1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${short?`有効票数 ${N}票は、このLevelの最低票数 ${thr}票に届いていません。`:""}${tie?"票が拮抗していて、このままでは区分を確定できません。":""}下の結果は、保留せずに決めた場合の参考値です。</p>`;}
+ $("res").hidden=false;$("det").hidden=false;
+ const S0=sum(xs),Sx=xs.slice().sort((a,b)=>a-b),med=N%2?Sx[(N-1)/2]:(Sx[N/2-1]+Sx[N/2])/2;
+ const vr=N>1?(N*sum(xs.map(x=>x*x))-S0*S0)/(N*(N-1)):0,f=x=>Math.round(x*100)/100;
+ const rows=[["有効票数",N],["このLevelの最低票数",thr],["全体平均",f(S0/N)],["中央値",med],["不偏分散",f(vr)],["両端10%トリム平均",f(R.tm)],["トリム平均の小数部",f(R.frac)],["k以下の票数 / k+1以上の票数",R.le+" / "+R.ge],["⌈(票数-4)÷30⌉票を除いた範囲",kj.rng+"区分"],["⌈(票数-4)÷30⌉",kj.cut+"票"],["難化の成立基準",hr.join("・")||"なし"],["易化の成立基準",er.join("・")||"なし"]];
+ $("tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");}
+document.addEventListener("input",update);
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("one").textContent);$("cp").textContent="コピーしました";setTimeout(()=>$("cp").textContent="コピー",1500);}catch(e){}};
+LVS.forEach((n,i)=>{const l=document.createElement("label");l.className="pill"+(i>=3?" red":"");l.innerHTML=`<input type="radio" name="lv" value="${n}"><span>${n}</span>`;$("lvs").appendChild(l);});
+function getLv(){return(document.querySelector('input[name="lv"]:checked')||{}).value||"9以下";}
+let s=null;try{s=JSON.parse(localStorage.getItem("tn3")||"null");}catch(e){}
+if(s){LO=s.LO;HI=s.HI;vals=s.vals||{};}
+document.querySelector(`input[name="lv"][value="${(s&&s.lv)||"9以下"}"]`).checked=true;
+$("b1").onclick=()=>{LO=Math.max(-5,LO-1);build();update();};$("b2").onclick=()=>{LO=Math.min(-1,LO+1);build();update();};$("b3").onclick=()=>{HI=Math.max(1,HI-1);build();update();};$("b4").onclick=()=>{HI=Math.min(6,HI+1);build();update();};
+build();addEventListener("resize",layout);
+update();
+</script></body></html>
