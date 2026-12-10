@@ -83,8 +83,8 @@ function routes(xs,d,side){const N=xs.length;let S=sum(xs),H,L,e;
  if(100*e>=100*N)r.push("E");return r;}
 const $=id=>document.getElementById(id),g=$("g");
 let LO=-4,HI=4,vals={};const LVS=["9以下","9+","10","10+","11","11+以上"];
-function build(){g.innerHTML="";CATS=[];for(let c=LO;c<=HI;c++)CATS.push(c);CATS.forEach(c=>{const d=document.createElement("label");d.className="cell";d.innerHTML=`<b>${sg(c)}</b><input type="number" inputmode="numeric" min="0" step="1" data-c="${c}" placeholder="0">`;if(vals[c])d.querySelector("input").value=vals[c];g.appendChild(d);});layout();$("b1").disabled=LO<=-5;$("b2").disabled=LO>=-1;$("b3").disabled=HI<=1;$("b4").disabled=HI>=6;}
-function layout(){const cs=[...g.querySelectorAll(".cell")];g.innerHTML="";const r1=document.createElement("div"),r2=document.createElement("div");r1.className="vr";r2.className="vr r2";g.append(r1,r2);cs.forEach(c=>r1.appendChild(c));const cap=Math.max(1,Math.floor(((g.clientWidth||320)+6)/60));cs.slice(cap).forEach(c=>r2.appendChild(c));r2.style.display=cs.length<=cap?"none":"flex";}
+function build(){g.innerHTML="";CATS=[];for(let c=LO;c<=HI;c++)CATS.push(c);CATS.forEach(c=>{const d=document.createElement("label");d.className="cell";d.innerHTML=`<b>${sg(c)}</b><input type="number" inputmode="numeric" min="0" step="1" data-c="${c}" placeholder="0">`;if(vals[c])d.querySelector("input").value=vals[c];g.appendChild(d);});layout(true);$("b1").disabled=LO<=-5;$("b2").disabled=LO>=-1;$("b3").disabled=HI<=1;$("b4").disabled=HI>=6;}
+let lastCap=0;function layout(force){const cap=Math.max(1,Math.floor(((g.clientWidth||320)+6)/60));if(!force&&cap===lastCap)return;lastCap=cap;const cs=[...g.querySelectorAll(".cell")];g.innerHTML="";const r1=document.createElement("div"),r2=document.createElement("div");r1.className="vr";r2.className="vr r2";g.append(r1,r2);cs.forEach(c=>r1.appendChild(c));cs.slice(cap).forEach(c=>r2.appendChild(c));r2.style.display=cs.length<=cap?"none":"flex";}
 function update(){const lv=getLv(),xs=[];
  for(const c of CATS){const el=g.querySelector(`[data-c="${c}"]`);vals[c]=el.value;const v=Math.max(0,Math.floor(Number(el.value)||0));for(let i=0;i<v;i++)xs.push(c);}
  try{localStorage.setItem("tn3",JSON.stringify({lv,LO,HI,vals}));}catch(e){}
@@ -112,6 +112,6 @@ let s=null;try{s=JSON.parse(localStorage.getItem("tn3")||"null");}catch(e){}
 if(s){LO=s.LO;HI=s.HI;vals=s.vals||{};}
 document.querySelector(`input[name="lv"][value="${(s&&s.lv)||"9以下"}"]`).checked=true;
 $("b1").onclick=()=>{LO=Math.max(-5,LO-1);build();update();};$("b2").onclick=()=>{LO=Math.min(-1,LO+1);build();update();};$("b3").onclick=()=>{HI=Math.max(1,HI-1);build();update();};$("b4").onclick=()=>{HI=Math.min(6,HI+1);build();update();};
-build();addEventListener("resize",layout);
+build();addEventListener("resize",()=>layout());
 update();
 </script></body></html>
