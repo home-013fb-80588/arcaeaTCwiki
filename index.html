@@ -69,7 +69,7 @@ function decide(xs){const N=xs.length,S=sum(xs);let t=0;
  const D1=3*Wt*N,n1=2*t*N+S*Wt,r1=core(n1,D1,3,2);let d=r1.d;
  if(r1.ex){const r2=core(n1,D1,1,1);if(!r2.ex)d=r2.d;else{const r3=core(S,N,1,1);d=r3.ex?r3.d+1:r3.d;}}
  const k=r1.k,le=cnt(xs,x=>x<=k);
- return{d,tie:r1.hold,tm,bl,k,frac:r1.rem/r1.D,le,ge:N-le};}
+ const wl=cnt(xs,x=>x===k)+1.5*cnt(xs,x=>x<k),wg=cnt(xs,x=>x===k+1)+1.5*cnt(xs,x=>x>k+1),inPh=100*r1.rem>=35*r1.D&&100*r1.rem<=65*r1.D;return{d,tie:r1.hold,tm,bl,k,frac:r1.rem/r1.D,le,ge:N-le,wl,wg,adj:inPh?r1.rem/r1.D+0.05*(wg-wl):null};}
 function kojin(xs,d,l10){const N=xs.length,cut=Math.floor((N+25)/30),lo=xs[cut],hi=xs[N-1-cut];let g=0,rng=hi-lo+1,num=0;
  if(lo<=d-1&&hi>=d+1){const S=sum(xs),Q=sum(xs.map(x=>x*x));num=N*Q-S*S;const den=N>1?N*(N-1):1;
   const L=cnt(xs,x=>x<d),V=cnt(xs,x=>x===d),H=cnt(xs,x=>x>d);
@@ -106,7 +106,7 @@ function update(){const lv=getLv(),xs=[];$("vt").hidden=!lv;if(lv)layout();
  $("res").hidden=false;$("det").hidden=false;$("lvnote").hidden=!!lv;
  const S0=sum(xs),Sx=xs.slice().sort((a,b)=>a-b),med=N%2?Sx[(N-1)/2]:(Sx[N/2-1]+Sx[N/2])/2;
  const vr=N>1?(N*sum(xs.map(x=>x*x))-S0*S0)/(N*(N-1)):0,f=x=>Math.round(x*100)/100;
- const rows=[["有効票数",N],["このLevelの保留推奨票数",lv?(thr-1)+"以下":"Level未選択"],["全体平均",f(S0/N)],["有効票の中央値",med],["不偏分散",f(vr)],["両端12.5%トリム平均",f(R.tm)],["トリム平均と全体平均の2:1ブレンド",f(R.bl)],["トリム平均と全体平均の2:1ブレンドの小数部",f(R.frac)],["k以下の票数 / k+1以上の票数",R.le+" / "+R.ge],["両端⌈(票数-4)÷30⌉票ずつを除いた範囲",kj.rng+"区分"],["⌈(票数-4)÷30⌉",kj.cut+"票"],["難化の成立基準",hr.join("・")||"なし"],["易化の成立基準",er.join("・")||"なし"]];
+ const rows=[["有効票数",N],["このLevelの保留推奨票数",lv?(thr-1)+"以下":"Level未選択"],["全体平均",f(S0/N)],["有効票の中央値",med],["不偏分散",f(vr)],["両端12.5%トリム平均",f(R.tm)],["トリム平均と全体平均の2:1ブレンド",f(R.bl)],["トリム平均と全体平均の2:1ブレンドの小数部",f(R.frac)],["k以下の票数 / k+1以上の票数",R.le+" / "+R.ge],["重み付きの票数(k以下 / k+1以上。k-1以下とk+2以上を1.5倍)",R.wl+" / "+R.wg],["補正後のf",R.adj===null?"比較対象外":Math.round(R.adj*1000)/1000],["両端⌈(票数-4)÷30⌉票ずつを除いた範囲",kj.rng+"区分"],["⌈(票数-4)÷30⌉",kj.cut+"票"],["難化の成立基準",hr.join("・")||"なし"],["易化の成立基準",er.join("・")||"なし"]];
  $("tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");}
 document.addEventListener("input",update);
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("one").textContent);$("cp").textContent="コピーしました";setTimeout(()=>$("cp").textContent="コピー",1500);}catch(e){}};
