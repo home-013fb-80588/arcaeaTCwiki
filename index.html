@@ -25,9 +25,11 @@ button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}
 .hold{background:var(--warn);border:1px solid var(--warnb)}.okc{background:var(--ok)}
 details summary{cursor:pointer;color:var(--sub)}table{width:100%;border-collapse:collapse;margin-top:8px}td{border-bottom:1px solid var(--line);padding:4px 6px}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .note{color:var(--sub);font-size:13px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.top h1{margin:4px 0 12px}.top .pills{margin:0 0 12px}
 .spec h3{font-size:14px;margin:12px 0 4px}.spec p{margin:2px 0;font-size:13px}.spec td{text-align:left!important;font-size:12px}
 </style></head><body><main>
-<h1>体感難易度表 投票集計</h1>
+<div class="top"><h1>体感難易度表 投票集計</h1><div class="pills" id="modes"></div></div>
+<div id="m1">
 <div class="card"><h2>入力</h2>
 <p style="margin:0 0 4px">Level</p><div class="pills" id="lvs"></div>
 <div id="vt" hidden><div id="g"></div>
@@ -41,7 +43,7 @@ details summary{cursor:pointer;color:var(--sub)}table{width:100%;border-collapse
 <div class="copy" style="margin-top:10px"><output id="one"></output><button id="cp" type="button">コピー</button></div><p class="note" id="lvnote" style="margin:8px 0 0" hidden>Levelが未選択です。票数不足の保留推奨と、Lv10+以上の個人差の例外は、Levelを選ぶと反映されます。</p></div>
 <div id="det" class="card" hidden><details><summary>詳細出力</summary><table id="tb"></table></details></div>
 <div class="card spec"><details><summary>仕様</summary>
-<h3>反映区分</h3><p>有効票の上下12.5%ぶん(端数は按分)を除いたトリム平均を出し、トリム平均と全体平均を2:1の重みで混ぜた値(ブレンド ＝ (トリム平均×2 ＋ 全体平均) ÷ 3)を作る。ブレンドの整数部をk、小数部をfとする。f ＜ .35 ならk、f ＞ .65 ならk+1。fが .35以上.65以下のときは、k以下の票数とk+1以上の票数を比べる。このとき、k-1以下の票とk+2以上の票は、1.5倍に数える。比べた票差(重み付き。0.5刻みになる)の1票につき、fを票の多い方向へ 0.05 寄せた値を「補正後のf」とし、0.5 と比べる。補正後のfが 0.5 より大きければk+1、小さければkとする(票差0なら寄せない。票差が3以上なら、この範囲のfでは、必ず票の多い方に決まる)。補正後のfがちょうど 0.5 のときは、票差の重みをなし(遠い票も1倍)にして、同じ手順をもう一度行う。それでもちょうど 0.5 のときは、ブレンドを使わず全体平均だけで、重みなしで、同じ手順をもう一度行う。それでもちょうど 0.5 のときは、切り上げる(その手順でのk+1にする)。</p>
+<h3>反映区分</h3><p>有効票の上下12.5%ぶん(端数は按分)を除いたトリム平均を出し、トリム平均と全体平均を2:1の重みで混ぜた値(ブレンド ＝ (トリム平均×2 ＋ 全体平均) ÷ 3)を作る。ブレンドの整数部をk、小数部をfとする。f ＜ .35 ならk、f ＞ .65 ならk+1。fが .35以上.65以下のときは、k以下の票数とk+1以上の票数を比べる。このとき、k-1以下の票とk+2以上の票は、1.5倍に数える。比べた票差(重み付き。0.5刻みになる)の1票につき、fを票の多い方向へ 0.05 寄せた値を「補正後のf」とし、0.5 と比べる。補正後のfが 0.5 より大きければk+1、小さければkとする(票差0なら寄せない。票差が3を超えると、この範囲のfでは、必ず票の多い方に決まる)。補正後のfがちょうど 0.5 のときは、票差の重みをなし(遠い票も1倍)にして、同じ手順をもう一度行う。それでもちょうど 0.5 のときは、ブレンドを使わず全体平均だけで、重みなしで、同じ手順をもう一度行う。それでもちょうど 0.5 のときは、切り上げる(その手順でのk+1にする)。</p>
 <h3>保留推奨</h3><p>次の場合に「保留推奨」を結果とは別欄に出す(結果は、保留せずに決めた値を常に表示する)。<br>・票数不足: 有効票数がLevelの保留推奨票数以下のとき(9以下 2 / 9+ 3 / 10 4 / 10+ 5 / 11 6 / 11+以上 7)。<br>・拮抗: 区分決定でk以下の票数とk+1以上の票数を比べる範囲(fが .35以上.65以下)で、重み付きの票差が1以下、かつ、補正後のfが 0.45超0.55未満のとき。</p>
 <h3>個人差備考</h3><p>両端の票をn票ずつ除いた範囲(区分数。票のない区分も数える)で、最小が決定区分-1以下、最大が決定区分+1以上のときだけ判定する。nは ⌈(票数-4)÷30⌉(小数点以下切り上げ)。範囲と全有効票の不偏分散で、非常に個人差が大きい(範囲5以上かつ分散2.0以上)、個人差大(範囲4以上かつ分散1.5以上)、個人差あり(決定区分より低い側と高い側の票が、どちらも決定区分の票より多い、または範囲3以上かつ分散1.0以上)の順に判定する。決定区分に75%以上の票が集中していれば、1段階下げる。その後、Lv10+以上は あり→なし、大→非常に大 とする。</p>
 <h3>難易度備考</h3><p>難化備考判定の際、全体平均は、最も高い区分の票(最難票)と次に高い票(次点)の区分の差が3以上なら、最難票を「次点の区分+2」として計算する(票数は元のまま数える)。N=全有効票数、H=決定区分より高い区分への票数、L=低い区分への票数。表のA〜Eのいずれかを満たせば「人によっては難化」。「人によっては易化」は、高低を入れ替えた同じ表で判定する(最も低い票は「次点の区分-2」として計算、HとLを入れ替え、平均の差は「決定区分 − 全体平均」で比べる)。万一両方成立した場合は、どちらも付けない。</p>
@@ -52,6 +54,15 @@ details summary{cursor:pointer;color:var(--sub)}table{width:100%;border-collapse
 <tr><td>D</td><td>≧ +0.70</td><td>N ≦ 6H</td><td>0.8L ＜ H</td><td>2L ＜ N</td></tr>
 <tr><td>E</td><td>≧ +1.00</td><td colspan="3">票数条件なし</td></tr></table>
 </details></div>
+</div>
+<div id="m2" hidden>
+<div class="card"><h2>入力</h2>
+<div class="vr"><label class="cell" style="width:96px"><b>👍 賛成</b><input type="number" inputmode="numeric" min="0" step="1" id="up" placeholder="0"></label><label class="cell" style="width:96px"><b>👎 反対</b><input type="number" inputmode="numeric" min="0" step="1" id="dn" placeholder="0"></label></div>
+<div class="rb"><button type="button" id="rs2" class="sec">票数をリセット</button></div></div>
+<div id="hd2" class="card hold" hidden></div>
+<div id="r2" class="card" hidden><h2>結果</h2><div class="copy"><output id="o2"></output><button id="cp2" type="button">コピー</button></div></div>
+</div>
+<p class="note" style="text-align:right;margin:8px 0 0">更新: 2026-12-20</p>
 </main>
 <script>
 "use strict";
@@ -105,7 +116,7 @@ function update(){const lv=getLv(),xs=[];$("vt").hidden=!lv;if(lv)layout();
   hd.innerHTML=`<h2>保留推奨(${why})</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促して1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${short?`有効票数 ${N}票は、このLevelの保留推奨票数(${thr-1}票以下)に当たります。`:""}${tie?"票が拮抗していて、このままでは区分を確定できません。":""}下の結果は、保留せずに決めた場合の参考値です。</p>`;}
  $("res").hidden=false;$("det").hidden=false;$("lvnote").hidden=!!lv;
  const S0=sum(xs),Sx=xs.slice().sort((a,b)=>a-b),med=N%2?Sx[(N-1)/2]:(Sx[N/2-1]+Sx[N/2])/2;
- const vr=N>1?(N*sum(xs.map(x=>x*x))-S0*S0)/(N*(N-1)):0,f=x=>Math.round(x*100)/100;
+ const vr=N>1?(N*sum(xs.map(x=>x*x))-S0*S0)/(N*(N-1)):0,f=x=>Math.round(x*1000)/1000;
  const rows=[["有効票数",N],["このLevelの保留推奨票数",lv?(thr-1)+"以下":"Level未選択"],["全体平均",f(S0/N)],["有効票の中央値",med],["不偏分散",f(vr)],["両端12.5%トリム平均",f(R.tm)],["トリム平均と全体平均の2:1ブレンド",f(R.bl)],["トリム平均と全体平均の2:1ブレンドの小数部",f(R.frac)],["k以下の票数 / k+1以上の票数",R.le+" / "+R.ge],["重み付きの票数(k以下 / k+1以上。k-1以下とk+2以上を1.5倍)",R.wl+" / "+R.wg],["補正後のf",R.adj===null?"比較対象外":Math.round(R.adj*1000)/1000],["両端⌈(票数-4)÷30⌉票ずつを除いた範囲",kj.rng+"区分"],["⌈(票数-4)÷30⌉",kj.cut+"票"],["難化の成立基準",hr.join("・")||"なし"],["易化の成立基準",er.join("・")||"なし"]];
  $("tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");}
 document.addEventListener("input",update);
@@ -119,4 +130,18 @@ $("b1").onclick=()=>{LO=Math.max(-5,LO-1);build();update();};$("b2").onclick=()=
 $("rs").onclick=()=>{vals={};document.querySelectorAll('input[name="lv"]').forEach(r=>r.checked=false);build();update();};
 build();addEventListener("resize",()=>layout());
 update();
+let mode=0,c2="";const MODES=["新譜面評価","1段階昇格提案","1段階降格提案"];
+MODES.forEach((n,i)=>{const l=document.createElement("label");l.className="pill";l.innerHTML=`<input type="radio" name="mode" value="${i}"${i?"":" checked"}><span>${n}</span>`;$("modes").appendChild(l);});
+function mode2(){const a=Math.max(0,Math.floor(Number($("up").value)||0)),b=Math.max(0,Math.floor(Number($("dn").value)||0)),T=a+b;
+ $("hd2").hidden=$("r2").hidden=true;if(T===0)return;
+ const pro=mode===1,w=pro?"昇格":"降格",x=pro?["難化備考付記","易化備考付き昇格"]:["易化備考付記","難化備考付き降格"];let disp,copy;
+ if(2*a<b)disp=copy="現状維持";else if(b<=2*a&&a<=b)disp=copy=x[0];else if(b<a&&a<=2*b)disp=copy=x[1];else{disp=w+"(難化/易化の備考なし)";copy=w;}
+ c2=copy;$("o2").textContent=disp;$("r2").hidden=false;
+ const sh=T<=2,tie=a===b;
+ if(sh||tie){const why=sh&&tie?"票数不足、票差0":sh?"票数不足":"票差0";$("hd2").hidden=false;$("hd2").innerHTML=`<h2>保留推奨(${why})</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促してて1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${sh?`賛成と反対の合計が${T}票で、少なすぎます。`:""}${tie?"賛成と反対が同数です。":""}</p>`;}}
+function setMode(){mode=+document.querySelector('input[name="mode"]:checked').value;$("m1").hidden=mode!==0;$("m2").hidden=mode===0;if(mode===0)update();else mode2();}
+document.addEventListener("change",e=>{if(e.target.name==="mode")setMode();});
+document.addEventListener("input",()=>{if(mode!==0)mode2();});
+$("rs2").onclick=()=>{$("up").value="";$("dn").value="";mode2();};
+$("cp2").onclick=async()=>{try{await navigator.clipboard.writeText(c2);$("cp2").textContent="コピーしました";setTimeout(()=>$("cp2").textContent="コピー",1500);}catch(e){}};
 </script></body></html>
