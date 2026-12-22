@@ -60,9 +60,9 @@ details summary{cursor:pointer;color:var(--sub)}table{width:100%;border-collapse
 <div class="vr"><label class="cell" style="width:96px"><b>👍 賛成</b><input type="number" inputmode="numeric" min="0" step="1" id="up" placeholder="0"></label><label class="cell" style="width:96px"><b>👎 反対</b><input type="number" inputmode="numeric" min="0" step="1" id="dn" placeholder="0"></label></div>
 <div class="rb"><button type="button" id="rs2" class="sec">票数をリセット</button></div></div>
 <div id="hd2" class="card hold" hidden></div>
-<div id="r2" class="card" hidden><h2>結果</h2><div class="copy"><output id="o2"></output><button id="cp2" type="button">コピー</button></div></div>
+<div id="r2" class="card" hidden><h2>結果</h2><div class="copy"><output id="o2"></output></div></div>
 </div>
-<p class="note" style="text-align:right;margin:8px 0 0">更新: 2026-12-22</p>
+<p class="note" style="text-align:right;margin:8px 0 0">更新: 2026-12-23</p>
 </main>
 <script>
 "use strict";
@@ -113,11 +113,11 @@ function update(){const lv=getLv(),xs=[];$("vt").hidden=!lv;if(lv)layout();
  const hd=$("hold");
  if(short||tie){const why=short&&tie?"票数不足、拮抗":short?"票数不足":"拮抗";
   hd.hidden=false;hd.className="card hold";
-  hd.innerHTML=`<h2>保留推奨(${why})</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促して1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${short?`有効票数 ${N}票は、このLevelの保留推奨票数(${thr-1}票以下)に当たります。`:""}${tie?"票が拮抗していて、このままでは区分を確定できません。":""}下の結果は、保留せずに決めた場合の参考値です。</p>`;}
+  hd.innerHTML=`<h2>保留推奨(${why})${tie?` [${R.k} or ${R.k+1}]`:""}</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促して1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${short?`有効票数 ${N}票は、このLevelの保留推奨票数(${thr-1}票以下)に当たります。`:""}${tie?"票が拮抗していて、このままでは区分を確定できません。":""}下の結果は、保留せずに決めた場合の参考値です。</p>`;}
  $("res").hidden=false;$("det").hidden=false;$("lvnote").hidden=!!lv;
  const S0=sum(xs),Sx=xs.slice().sort((a,b)=>a-b),med=N%2?Sx[(N-1)/2]:(Sx[N/2-1]+Sx[N/2])/2;
  const vr=N>1?(N*sum(xs.map(x=>x*x))-S0*S0)/(N*(N-1)):0,f=x=>Math.round(x*1000)/1000;
- const rows=[["有効票数",N],["このLevelの保留推奨票数",lv?(thr-1)+"以下":"Level未選択"],["全体平均",f(S0/N)],["有効票の中央値",med],["不偏分散",f(vr)],["両端12.5%トリム平均",f(R.tm)],["トリム平均と全体平均の3:1ブレンド",f(R.bl)],["トリム平均と全体平均の3:1ブレンドの小数部",f(R.frac)],["k以下の票数 / k+1以上の票数",R.le+" / "+R.ge],["重み付きの票数(k以下 / k+1以上。k-1以下とk+2以上を1.5倍)",R.wl+" / "+R.wg],["補正後のf",R.adj===null?"比較対象外":Math.round(R.adj*1000)/1000],["両端⌈(票数-4)÷30⌉票ずつを除いた範囲",kj.rng+"区分"],["⌈(票数-4)÷30⌉",kj.cut+"票"],["難化の成立基準",hr.join("・")||"なし"],["易化の成立基準",er.join("・")||"なし"]];
+ const rows=[["有効票数",N],["このLevelの保留推奨票数",lv?(thr-1)+"以下":"Level未選択"],["全体平均",f(S0/N)],["有効票の中央値",med],["不偏分散",f(vr)],["両端12.5%トリム平均",f(R.tm)],["トリム平均と全体平均の3:1ブレンド",f(R.bl)],["トリム平均と全体平均の3:1ブレンドの小数部",f(R.frac)],["k以下の票数 / k+1以上の票数",R.le+" / "+R.ge],["重み付きの票数(k以下 / k+1以上。k-1以下とk+2以上を1.5倍)",R.wl+" / "+R.wg],["補正後のf(.45~.55かつ重み付き票差1以内で保留推奨判定)",R.adj===null?"比較対象外":Math.round(R.adj*1000)/1000],["両端⌈(票数-4)÷30⌉票ずつを除いた範囲",kj.rng+"区分"],["⌈(票数-4)÷30⌉",kj.cut+"票"],["難化の成立基準",hr.join("・")||"なし"],["易化の成立基準",er.join("・")||"なし"]];
  $("tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");}
 document.addEventListener("input",update);
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("one").textContent);$("cp").textContent="コピーしました";setTimeout(()=>$("cp").textContent="コピー",1500);}catch(e){}};
@@ -143,5 +143,5 @@ function setMode(){mode=+document.querySelector('input[name="mode"]:checked').va
 document.addEventListener("change",e=>{if(e.target.name==="mode")setMode();});
 document.addEventListener("input",()=>{if(mode!==0)mode2();});
 $("rs2").onclick=()=>{$("up").value="";$("dn").value="";mode2();};
-$("cp2").onclick=async()=>{try{await navigator.clipboard.writeText(c2);$("cp2").textContent="コピーしました";setTimeout(()=>$("cp2").textContent="コピー",1500);}catch(e){}};
+
 </script></body></html>
