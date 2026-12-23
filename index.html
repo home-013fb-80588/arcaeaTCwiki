@@ -136,7 +136,7 @@ MODES.forEach((n,i)=>{const l=document.createElement("label");l.className="pill"
 function mode2(){const a=Math.max(0,Math.floor(Number($("up").value)||0)),b=Math.max(0,Math.floor(Number($("dn").value)||0)),T=a+b;
  $("hd2").hidden=$("r2").hidden=true;if(T===0)return;
  const pro=mode===1,w=pro?"昇格":"降格",x=pro?["難化備考付記","易化備考付き昇格"]:["易化備考付記","難化備考付き降格"];let disp,copy;
- if(2*a<b)disp=copy="現状維持";else if(b<=2*a&&a<=b)disp=copy=x[0];else if(b<a&&a<=2*b)disp=copy=x[1];else{disp=w+"(難化/易化の備考なし)";copy=w;}
+ if(2*a<=b)disp=copy="現状維持";else if(b<2*a&&a<=b)disp=copy=x[0];else if(b<a&&a<=2*b)disp=copy=x[1];else{disp=w+"(難化/易化の備考なし)";copy=w;}
  c2=copy;$("o2").textContent=disp;$("r2").hidden=false;
  const sh=T<=2,tie=a===b;
  if(sh||tie){const why=sh&&tie?"票数不足、票差0":sh?"票数不足":"票差0";$("hd2").hidden=false;$("hd2").innerHTML=`<h2>保留推奨(${why})</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促してて1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${sh?`賛成と反対の合計が${T}票で、少なすぎます。`:""}${tie?"賛成と反対が同数です。":""}</p>`;}}
