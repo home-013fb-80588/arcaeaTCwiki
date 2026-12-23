@@ -32,7 +32,7 @@ a{color:var(--acc)}
 <div class="top"><h1>体感難易度表 投票集計</h1><div class="pills" id="modes"></div></div>
 <div id="m1">
 <div class="card"><h2>入力</h2>
-<p style="margin:0 0 4px">Level</p><div class="pills" id="lvs"></div>
+<p style="margin:0 0 4px">Level</p><div class="pills" id="lvs"></div><p class="note" id="lvhint" style="margin:-4px 0 0">Levelを選ぶと、票数を入力できます。</p>
 <div id="vt" hidden><div id="g"></div>
 <div class="rb"><span class="note">区分の範囲:</span><button type="button" id="b1">−側に追加</button><button type="button" id="b2">−側を削除</button><button type="button" id="b3">+側を削除</button><button type="button" id="b4">+側に追加</button><button type="button" id="rs" class="sec">票数とLevelをリセット</button></div>
 <p class="note" style="margin:8px 0 0">区分ごとの票数を入力してください(空欄は0票)。入力内容はこの端末の中だけで処理されます。</p></div></div>
@@ -101,7 +101,7 @@ const $=id=>document.getElementById(id),g=$("g");
 let LO=-4,HI=4,vals={};const LVS=["9以下","9+","10","10+","11","11+以上"];
 function build(){g.innerHTML="";CATS=[];for(let c=LO;c<=HI;c++)CATS.push(c);CATS.forEach(c=>{const d=document.createElement("label");d.className="cell";d.innerHTML=`<b>${sg(c)}</b><input type="number" inputmode="numeric" min="0" step="1" data-c="${c}" placeholder="0">`;if(vals[c])d.querySelector("input").value=vals[c];g.appendChild(d);});layout(true);$("b1").disabled=LO<=-5;$("b2").disabled=LO>=-1;$("b3").disabled=HI<=1;$("b4").disabled=HI>=6;}
 let lastCap=0;function layout(force){const cap=Math.max(1,Math.floor(((g.clientWidth||320)+6)/60));if(!force&&cap===lastCap)return;lastCap=cap;const cs=[...g.querySelectorAll(".cell")];g.innerHTML="";const r1=document.createElement("div"),r2=document.createElement("div");r1.className="vr";r2.className="vr r2";g.append(r1,r2);cs.forEach(c=>r1.appendChild(c));cs.slice(cap).forEach(c=>r2.appendChild(c));r2.style.display=cs.length<=cap?"none":"flex";}
-function update(){const lv=getLv(),xs=[];$("vt").hidden=!lv;if(lv)layout();
+function update(){const lv=getLv(),xs=[];$("vt").hidden=!lv;$("lvhint").hidden=!!lv;if(lv)layout();
  for(const c of CATS){const el=g.querySelector(`[data-c="${c}"]`);vals[c]=el.value;const v=Math.max(0,Math.floor(Number(el.value)||0));for(let i=0;i<v;i++)xs.push(c);}
  try{localStorage.setItem("tn3",JSON.stringify({lv,LO,HI,vals}));}catch(e){}
  const N=xs.length;["hold","res","det"].forEach(i=>$(i).hidden=true);if(N===0||!lv)return;
