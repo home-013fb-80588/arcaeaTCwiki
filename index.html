@@ -25,6 +25,7 @@ button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}
 .hold{background:var(--warn);border:1px solid var(--warnb)}.okc{background:var(--ok)}
 details summary{cursor:pointer;color:var(--sub)}table{width:100%;border-collapse:collapse;margin-top:8px}td{border-bottom:1px solid var(--line);padding:4px 6px}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .note{color:var(--sub);font-size:13px}
+a{color:var(--acc)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.top h1{margin:4px 0 12px}.top .pills{margin:0 0 12px}
 .spec h3{font-size:14px;margin:12px 0 4px}.spec p{margin:2px 0;font-size:13px}.spec td{text-align:left!important;font-size:12px}
 </style></head><body><main>
@@ -62,7 +63,7 @@ details summary{cursor:pointer;color:var(--sub)}table{width:100%;border-collapse
 <div id="hd2" class="card hold" hidden></div>
 <div id="r2" class="card" hidden><h2>結果</h2><div class="copy"><output id="o2"></output></div></div>
 </div>
-<p class="note" style="text-align:right;margin:8px 0 0">更新: 2026-12-23</p>
+<p class="note" style="text-align:right;margin:8px 0 0"><a href="https://docs.google.com/forms/d/e/1FAIpQLSdo7hC5XUHGuRsCo8n_zr2F23X0F0zQ4vUHzWml3hz8qLFXBg/viewform?usp=header" target="_blank" rel="noopener">ご意見・不具合の報告(Googleフォーム)</a>　更新: 2026-12-23</p>
 </main>
 <script>
 "use strict";
@@ -113,7 +114,7 @@ function update(){const lv=getLv(),xs=[];$("vt").hidden=!lv;if(lv)layout();
  const hd=$("hold");
  if(short||tie){const why=short&&tie?"票数不足、拮抗":short?"票数不足":"拮抗";
   hd.hidden=false;hd.className="card hold";
-  hd.innerHTML=`<h2>保留推奨(${why})${tie?` [${R.k} or ${R.k+1}]`:""}</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促して1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${short?`有効票数 ${N}票は、このLevelの保留推奨票数(${thr-1}票以下)に当たります。`:""}${tie?"票が拮抗していて、このままでは区分を確定できません。":""}下の結果は、保留せずに決めた場合の参考値です。</p>`;}
+  hd.innerHTML=`<h2>保留推奨(${why})${tie?` [${sg(R.k)} or ${sg(R.k+1)}]`:""}</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促して1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${short?`有効票数 ${N}票は、このLevelの保留推奨票数(${thr-1}票以下)に当たります。`:""}${tie?"票が拮抗していて、このままでは区分を確定できません。":""}下の結果は、保留せずに決めた場合の参考値です。</p>`;}
  $("res").hidden=false;$("det").hidden=false;$("lvnote").hidden=!!lv;
  const S0=sum(xs),Sx=xs.slice().sort((a,b)=>a-b),med=N%2?Sx[(N-1)/2]:(Sx[N/2-1]+Sx[N/2])/2;
  const vr=N>1?(N*sum(xs.map(x=>x*x))-S0*S0)/(N*(N-1)):0,f=x=>Math.round(x*1000)/1000;
