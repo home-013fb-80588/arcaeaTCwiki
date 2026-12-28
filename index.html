@@ -26,6 +26,7 @@ button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}
 details summary{cursor:pointer;color:var(--sub)}table{width:100%;border-collapse:collapse;margin-top:8px}td{border-bottom:1px solid var(--line);padding:4px 6px}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .note{color:var(--sub);font-size:13px}
 a{color:var(--acc)}
+input,button,label{touch-action:manipulation}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.top h1{margin:4px 0 12px}.top .pills{margin:0 0 12px}
 .spec h3{font-size:14px;margin:12px 0 4px}.spec p{margin:2px 0;font-size:13px}.spec td{text-align:left!important;font-size:12px}.spec p.dim{font-size:12px;color:var(--sub)}
 </style></head><body><main>
@@ -58,7 +59,7 @@ a{color:var(--acc)}
 </div>
 <div id="m2" hidden>
 <div class="card"><h2>入力</h2>
-<div class="vr"><label class="cell" style="width:96px"><b>👍 賛成</b><input type="number" inputmode="numeric" min="0" step="1" id="up" placeholder="0"></label><label class="cell" style="width:96px"><b>👎 反対</b><input type="number" inputmode="numeric" min="0" step="1" id="dn" placeholder="0"></label></div>
+<div class="vr"><label class="cell" style="width:96px"><b>👍 賛成</b><input type="number" inputmode="numeric" min="0" step="1" id="up" placeholder="0" enterkeyhint="done"></label><label class="cell" style="width:96px"><b>👎 反対</b><input type="number" inputmode="numeric" min="0" step="1" id="dn" placeholder="0" enterkeyhint="done"></label></div>
 <div class="rb"><button type="button" id="rs2" class="sec">票数をリセット</button></div></div>
 <div id="hd2" class="card hold" hidden></div>
 <div id="r2" class="card" hidden><h2>結果 <span class="note">(個人差備考の有無や内容は維持)</span></h2><div class="copy"><output id="o2"></output></div></div>
@@ -106,9 +107,9 @@ function routes(xs,d,side){const N=xs.length;let S=sum(xs),H,L,e;
  if(100*e>=100*N)r.push("E");return r;}
 const $=id=>document.getElementById(id),g=$("g");
 let LO=-4,HI=4,vals={};const LVS=["9以下","9+","10","10+","11","11+以上"];
-function build(){g.innerHTML="";CATS=[];for(let c=LO;c<=HI;c++)CATS.push(c);CATS.forEach(c=>{const d=document.createElement("label");d.className="cell";d.innerHTML=`<b>${sg(c)}</b><input type="number" inputmode="numeric" min="0" step="1" data-c="${c}" placeholder="0">`;if(vals[c])d.querySelector("input").value=vals[c];g.appendChild(d);});layout(true);$("b1").disabled=LO<=-5;$("b2").disabled=LO>=-1;$("b3").disabled=HI<=1;$("b4").disabled=HI>=6;}
+function build(){g.innerHTML="";CATS=[];for(let c=LO;c<=HI;c++)CATS.push(c);CATS.forEach(c=>{const d=document.createElement("label");d.className="cell";d.innerHTML=`<b>${sg(c)}</b><input type="number" inputmode="numeric" enterkeyhint="done" min="0" step="1" data-c="${c}" placeholder="0">`;if(vals[c])d.querySelector("input").value=vals[c];g.appendChild(d);});layout(true);$("b1").disabled=LO<=-5;$("b2").disabled=LO>=-1;$("b3").disabled=HI<=1;$("b4").disabled=HI>=6;}
 let lastCap=0;function layout(force){const cap=Math.max(1,Math.floor(((g.clientWidth||320)+6)/60));if(!force&&cap===lastCap)return;lastCap=cap;const cs=[...g.querySelectorAll(".cell")];g.innerHTML="";const r1=document.createElement("div"),r2=document.createElement("div");r1.className="vr";r2.className="vr r2";g.append(r1,r2);cs.forEach(c=>r1.appendChild(c));cs.slice(cap).forEach(c=>r2.appendChild(c));r2.style.display=cs.length<=cap?"none":"flex";}
-function update(){const lv=getLv(),xs=[];$("vt").hidden=!lv;$("lvhint").hidden=!!lv;if(lv)layout();
+function update(){const lv=getLv(),xs=[];const wasH=$("vt").hidden;$("vt").hidden=!lv;$("lvhint").hidden=!!lv;if(lv&&wasH)layout();
  for(const c of CATS){const el=g.querySelector(`[data-c="${c}"]`);vals[c]=el.value;const v=Math.max(0,Math.floor(Number(el.value)||0));for(let i=0;i<v;i++)xs.push(c);}
  try{localStorage.setItem("tn3",JSON.stringify({lv,LO,HI,vals}));}catch(e){}
  const N=xs.length;["hold","res","det"].forEach(i=>$(i).hidden=true);if(N===0||!lv)return;
@@ -152,4 +153,6 @@ document.addEventListener("change",e=>{if(e.target.name==="mode")setMode();});
 document.addEventListener("input",()=>{if(mode!==0)mode2();});
 $("rs2").onclick=()=>{$("up").value="";$("dn").value="";mode2();};
 
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT")e.target.blur();});
+document.addEventListener("touchstart",e=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&!e.target.closest("input,label"))a.blur();},{passive:true});
 </script></body></html>
