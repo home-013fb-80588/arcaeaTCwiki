@@ -121,7 +121,7 @@ function update(){const lv=getLv(),xs=[];$("vt").hidden=!lv;$("lvhint").hidden=!
  const hd=$("hold");
  if(short||tie){const why=short&&tie?"票数不足、拮抗":short?"票数不足":"拮抗";
   hd.hidden=false;hd.className="card hold";
-  hd.innerHTML=`<h2>保留推奨(${why})${tie?` [${sg(R.k)} or ${sg(R.k+1)}]`:""}</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促して1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${short?`有効票数 ${N}票は、このLevelの保留推奨票数(${thr-1}票以下)に当たります。`:""}${tie?"票が拮抗していて、このままでは区分を確定できません。":""}下の結果は、保留せずに決めた場合の参考値です。</p>`;}
+  hd.innerHTML=`<h2>保留推奨(${why})${tie?` [${sg(R.k)} or ${sg(R.k+1)}]`:""}</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促して1週間待ってみましょう。<span class="note">(その後の再判定時はこの画面が出ても反映)</span></p><p class="note" style="margin:6px 0 0">${short?`有効票数 ${N}票は、このLevelの保留推奨票数(${thr-1}票以下)に当たります。`:""}${tie?"票が拮抗していて、このままでは区分を確定できません。":""}下の結果は、保留せずに決めた場合の参考値です。</p>${short?`<p class="note" style="margin:2px 0 0">(また、半数以上の譜面が票数不足の場合などは、個別の保留よりも全体を対象に、投票参加のお願いをしてみてください。)</p>`:""}`;}
  $("res").hidden=false;$("det").hidden=false;$("lvnote").hidden=!!lv;
  const S0=sum(xs),Sx=xs.slice().sort((a,b)=>a-b),med=N%2?Sx[(N-1)/2]:(Sx[N/2-1]+Sx[N/2])/2;
  const vr=N>1?(N*sum(xs.map(x=>x*x))-S0*S0)/(N*(N-1)):0,f=x=>(Math.round(x*1000)/1000).toFixed(3);
@@ -146,7 +146,7 @@ function mode2(){const a=Math.max(0,Math.floor(Number($("up").value)||0)),b=Math
  if(2*a<=b){disp=copy="現状維持";if(2*a===b)disp+=pro?"(元々易化備考がある場合削除)":"(元々難化備考がある場合削除)";}else if(b<2*a&&a<=b)disp=copy=x[0];else if(b<a&&a<=2*b)disp=copy=x[1];else{disp=w+"(難化/易化の備考なし)";copy=w;}
  c2=copy;$("o2").textContent=disp;$("r2").hidden=false;
  const sh=T<=1,tie=a===b;
- if(sh||tie){const why=sh&&tie?"票数不足、票差0":sh?"票数不足":"票差0";$("hd2").hidden=false;$("hd2").innerHTML=`<h2>保留推奨(${why})</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促してて1週間待ってみましょう。</p><p class="note" style="margin:6px 0 0">${sh?`賛成と反対の合計が${T}票で、少なすぎます。`:""}${tie?"賛成と反対が同数です。":""}</p>`;}}
+ if(sh||tie){const why=sh&&tie?"票数不足、票差0":sh?"票数不足":"票差0";$("hd2").hidden=false;$("hd2").innerHTML=`<h2>保留推奨(${why})</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促してて1週間待ってみましょう。<span class="note">(その後の再判定時はこの画面が出ても反映)</span></p><p class="note" style="margin:6px 0 0">${sh?`賛成と反対の合計が${T}票で、少なすぎます。`:""}${tie?"賛成と反対が同数です。":""}</p>${sh?`<p class="note" style="margin:2px 0 0">(また、半数以上の譜面が票数不足の場合などは、個別の保留よりも全体を対象に、投票参加のお願いをしてみてください。)</p>`:""}`;}}
 function setMode(){mode=+document.querySelector('input[name="mode"]:checked').value;$("m1").hidden=mode!==0;$("m2").hidden=mode===0;if(mode===0)update();else mode2();}
 document.addEventListener("change",e=>{if(e.target.name==="mode")setMode();});
 document.addEventListener("input",()=>{if(mode!==0)mode2();});
