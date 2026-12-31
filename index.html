@@ -63,9 +63,11 @@ input,button,label{touch-action:manipulation}
 <div class="vr"><label class="cell" style="width:96px"><b>👍 賛成</b><input type="number" inputmode="numeric" min="0" step="1" id="up" placeholder="0" enterkeyhint="done"></label><label class="cell" style="width:96px"><b>👎 反対</b><input type="number" inputmode="numeric" min="0" step="1" id="dn" placeholder="0" enterkeyhint="done"></label></div>
 <div class="rb"><button type="button" id="rs2" class="sec">票数をリセット</button></div></div>
 <div id="hd2" class="card hold" hidden></div>
-<div id="r2" class="card" hidden><h2>結果 <span class="note">(個人差備考の有無や内容は維持)</span></h2><div class="copy"><output id="o2"></output></div></div>
+<div id="r2" class="card" hidden><h2>結果</h2>
+<p class="note" style="margin:0 0 4px">区分&amp;難易度備考</p><div class="copy"><output id="o2"></output></div>
+<p class="note" style="margin:10px 0 4px">個人差備考</p><div class="copy"><output id="o3"></output></div></div>
 </div>
-<p class="note" style="text-align:right;margin:8px 0 0"><a href="https://docs.google.com/forms/d/e/1FAIpQLSdo7hC5XUHGuRsCo8n_zr2F23X0F0zQ4vUHzWml3hz8qLFXBg/viewform?usp=header" target="_blank" rel="noopener">ご意見・不具合の報告(Googleフォーム)</a>　更新: 2026-12-30</p>
+<p class="note" style="text-align:right;margin:8px 0 0"><a href="https://docs.google.com/forms/d/e/1FAIpQLSdo7hC5XUHGuRsCo8n_zr2F23X0F0zQ4vUHzWml3hz8qLFXBg/viewform?usp=header" target="_blank" rel="noopener">ご意見・不具合の報告(Googleフォーム)</a>　更新: 2027-01-01</p>
 </main>
 <script>
 "use strict";
@@ -146,7 +148,7 @@ function mode2(){const a=Math.max(0,Math.floor(Number($("up").value)||0)),b=Math
  $("hd2").hidden=$("r2").hidden=true;if(T===0)return;
  const pro=mode===1,w=pro?"昇格":"降格",x=pro?["難化備考付記","易化備考付き昇格"]:["易化備考付記","難化備考付き降格"];let disp,copy;
  if(2*a<=b){disp=copy="現状維持";if(2*a===b)disp+=pro?"(元々易化備考がある場合削除)":"(元々難化備考がある場合削除)";}else if(b<2*a&&a<=b)disp=copy=x[0];else if(b<a&&a<=2*b)disp=copy=x[1];else{disp=w+"(難化/易化の備考なし)";copy=w;}
- c2=copy;$("o2").textContent=disp;$("r2").hidden=false;
+ c2=copy;$("o2").textContent=disp;$("o3").textContent=4*Math.max(a,b)>3*T?"削除":"維持";$("r2").hidden=false;
  const sh=T<=1,tie=a===b;
  if(sh||tie){const why=sh&&tie?"票数不足、票差0":sh?"票数不足":"票差0";$("hd2").hidden=false;$("hd2").innerHTML=`<h2>保留推奨(${why})</h2><p style="margin:0">決定を急ぐ必要はありません。他の譜面を先に反映し、保留の譜面への投票を促してて1週間待ってみましょう。<span class="note">(その後の再判定時はこの画面が出ても反映)</span></p><p class="note" style="margin:6px 0 0">${sh?`賛成と反対の合計が${T}票で、少なすぎます。`:""}${tie?"賛成と反対が同数です。":""}</p>${sh?`<p class="note" style="margin:2px 0 0">(また、半数以上の譜面が票数不足の場合などは、個別の保留よりも全体を対象に、投票参加のお願いをしてみてください。)</p>`:""}`;}}
 function setMode(){mode=+document.querySelector('input[name="mode"]:checked').value;$("m1").hidden=mode!==0;$("m2").hidden=mode===0;if(mode===0)update();else mode2();}
